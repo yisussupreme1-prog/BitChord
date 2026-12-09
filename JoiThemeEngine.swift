@@ -48,7 +48,8 @@ actor JoiArtworkOptimizer {
         
         let filter = CIFilter.areaAverage()
         filter.inputImage = ci
-        filter.inputExtent = ci.extent
+        // KVC: el tipo estático del filtro no expone inputExtent como propiedad en este SDK
+        filter.setValue(CIVector(cgRect: ci.extent), forKey: kCIInputExtentKey)
         
         let ctx = CIContext(options: [.workingColorSpace: NSNull()])
         var rgba = [UInt8](repeating: 0, count: 4)
