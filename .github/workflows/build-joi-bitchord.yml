@@ -45,6 +45,7 @@ jobs:
 
             files.each do |fname|
               next unless File.exist?(fname)
+              next if project.files.any? { |f| f.path == fname }
               file_ref = group.new_reference(fname)
               target.add_file_references([file_ref])
             end
