@@ -1,0 +1,36 @@
+# Codemagic build for the Joi BitChord unsigned IPA.
+# Builds the same BitChord.xcworkspace / BitChord scheme as the GitHub
+# Actions workflow, without code signing (install with SideStore/LiveContainer).
+# In Codemagic: add the app from GitHub, pick this workflow and start a build.
+workflows:
+  joi-bitchord-ipa:
+    name: Joi BitChord unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show Xcode version
+        script: |
+          xcodebuild -version
+      - name: Build unsigned app
+        script: |
+          xcodebuild -workspace BitChord.xcworkspace \
+            -scheme BitChord \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r JoiBitChord.ipa Payload
+          rm -rf Payload
+          ls -lh JoiBitChord.ipa
+    artifacts:
+      - JoiBitChord.ipa
