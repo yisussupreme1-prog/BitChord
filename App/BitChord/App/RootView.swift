@@ -25,17 +25,24 @@ struct RootView: View {
     }
 }
 
-/// The running app: the tab shell with every environment value it reads, the theme and language,
-/// deep links, and the scene lifecycle.
+/// The running app: the Joi shell as the main screen, wired to the real player, with the theme
+/// and language, deep links, and the scene lifecycle.
 struct AppShell: View {
     let model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(OnboardingScreen.doneKey) private var onboardingDone = false
     @State private var onboardingPresented = false
     @State private var pendingSignIn = false
+    @State private var joiAdapter: BitChordPlayerAdapter?
 
     var body: some View {
-        RootTabView()
+        Group {
+            if let joiAdapter {
+                JoiRootShellView(adapter: joiAdapter)
+            } else {
+                Color(.systemBackground)
+            }
+        }
             .id(model.languageRevision)
             .environment(model)
             .environment(model.router)
@@ -70,6 +77,26 @@ struct AppShell: View {
                 } else {
                     onboardingPresented = true
                 }
+            }
+            .task {
+                // Joi: build the adapter wired to the real player and load the user's playlists.
+                let store = CollectionsStore.shared(for: model)
+                let adapter = makeJoiAdapter(player: model.player, store: store)
+                joiAdapter = adapter
+                await store.loadPlaylistsIfNeeded()
+                syncJoiAdapter(adapter, player: model.player, store: store)
+            }
+            .onChange(of: model.player.currentSong) { _, _ in
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+            }
+            .onChange(of: model.player.isPlaying) { _, _ in
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+            }
+            .onChange(of: model.player.position) { _, _ in
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+            }
+            .onChange(of: CollectionsStore.shared(for: model).playlists) { _, _ in
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
             }
             .fullScreenCover(
                 isPresented: $onboardingPresented,
