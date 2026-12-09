@@ -7,9 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		47B94DD4B42DDDEB151F3E4B /* JoiThemeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2BD4083BC8E9BE40B4D6CB2 /* JoiThemeEngine.swift */; };
+		68614898980C23A95D4F03C5 /* JoiTabsAndSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0894FA7A94A15F4875E8C97 /* JoiTabsAndSettingsView.swift */; };
+		8C924617AFACC6C716F57DDD /* JoiNowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68364DD581AA5B7A29177FEB /* JoiNowPlayingView.swift */; };
 		BC000000000000000000000E /* BitChordKit in Frameworks */ = {isa = PBXBuildFile; productRef = BC000000000000000000000C /* BitChordKit */; };
 		BC0000000000000000000010 /* BitChordWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000006 /* BitChordWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BC0000000000000000000041 /* BitChordShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000040 /* BitChordShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C0DA4DC89F3B79146015AFD4 /* BitChordBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01804C4A8A09766D1F3433B3 /* BitChordBridge.swift */; };
+		C874479FBA1CF0C391C2FECF /* JoiAppWiring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C59C4C1EBF735A1A9400A177 /* JoiAppWiring.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +64,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		01804C4A8A09766D1F3433B3 /* BitChordBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BitChordBridge.swift; path = BitChordBridge.swift; sourceTree = "<group>"; };
+		68364DD581AA5B7A29177FEB /* JoiNowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JoiNowPlayingView.swift; path = JoiNowPlayingView.swift; sourceTree = "<group>"; };
+		A0894FA7A94A15F4875E8C97 /* JoiTabsAndSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JoiTabsAndSettingsView.swift; path = JoiTabsAndSettingsView.swift; sourceTree = "<group>"; };
 		BC0000000000000000000004 /* BitChord.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BitChord.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC0000000000000000000005 /* BitChordTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BitChordTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC0000000000000000000006 /* BitChordWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BitChordWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,44 +74,22 @@
 		BC0000000000000000000031 /* BitChordWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "BitChordWidget-Info.plist"; sourceTree = "<group>"; };
 		BC0000000000000000000032 /* BitChord.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BitChord.entitlements; sourceTree = "<group>"; };
 		BC0000000000000000000033 /* BitChordWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BitChordWidget.entitlements; sourceTree = "<group>"; };
-		BC0000000000000000000060 /* BitChord.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BitChord.xcconfig; sourceTree = "<group>"; };
 		BC0000000000000000000040 /* BitChordShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BitChordShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC0000000000000000000048 /* BitChordShare-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "BitChordShare-Info.plist"; sourceTree = "<group>"; };
 		BC0000000000000000000049 /* BitChordShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BitChordShare.entitlements; sourceTree = "<group>"; };
 		BC0000000000000000000050 /* BitChordUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BitChordUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000060 /* BitChord.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BitChord.xcconfig; sourceTree = "<group>"; };
+		C59C4C1EBF735A1A9400A177 /* JoiAppWiring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JoiAppWiring.swift; path = JoiAppWiring.swift; sourceTree = "<group>"; };
+		F2BD4083BC8E9BE40B4D6CB2 /* JoiThemeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = JoiThemeEngine.swift; path = JoiThemeEngine.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		BC0000000000000000000007 /* BitChord */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BitChord;
-			sourceTree = "<group>";
-		};
-		BC0000000000000000000008 /* BitChordTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BitChordTests;
-			sourceTree = "<group>";
-		};
-		BC0000000000000000000009 /* BitChordWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BitChordWidget;
-			sourceTree = "<group>";
-		};
-		BC000000000000000000002E /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
-			sourceTree = "<group>";
-		};
-		BC0000000000000000000044 /* BitChordShare */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BitChordShare;
-			sourceTree = "<group>";
-		};
-		BC0000000000000000000054 /* BitChordUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = BitChordUITests;
-			sourceTree = "<group>";
-		};
+		BC0000000000000000000007 /* BitChord */ = {isa = PBXFileSystemSynchronizedRootGroup; path = BitChord; sourceTree = "<group>"; };
+		BC0000000000000000000008 /* BitChordTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = BitChordTests; sourceTree = "<group>"; };
+		BC0000000000000000000009 /* BitChordWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; path = BitChordWidget; sourceTree = "<group>"; };
+		BC000000000000000000002E /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		BC0000000000000000000044 /* BitChordShare */ = {isa = PBXFileSystemSynchronizedRootGroup; path = BitChordShare; sourceTree = "<group>"; };
+		BC0000000000000000000054 /* BitChordUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = BitChordUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +132,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		80174542921F5D1EF0E582F2 /* JoiUI */ = {
+			isa = PBXGroup;
+			children = (
+				01804C4A8A09766D1F3433B3 /* BitChordBridge.swift */,
+				F2BD4083BC8E9BE40B4D6CB2 /* JoiThemeEngine.swift */,
+				68364DD581AA5B7A29177FEB /* JoiNowPlayingView.swift */,
+				A0894FA7A94A15F4875E8C97 /* JoiTabsAndSettingsView.swift */,
+				C59C4C1EBF735A1A9400A177 /* JoiAppWiring.swift */,
+			);
+			name = JoiUI;
+			path = ..;
+			sourceTree = "<group>";
+		};
 		BC0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
@@ -157,6 +156,7 @@
 				BC0000000000000000000054 /* BitChordUITests */,
 				BC000000000000000000000A /* Config */,
 				BC0000000000000000000003 /* Products */,
+				80174542921F5D1EF0E582F2 /* JoiUI */,
 			);
 			sourceTree = "<group>";
 		};
@@ -421,6 +421,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0DA4DC89F3B79146015AFD4 /* BitChordBridge.swift in Sources */,
+				47B94DD4B42DDDEB151F3E4B /* JoiThemeEngine.swift in Sources */,
+				8C924617AFACC6C716F57DDD /* JoiNowPlayingView.swift in Sources */,
+				68614898980C23A95D4F03C5 /* JoiTabsAndSettingsView.swift in Sources */,
+				C874479FBA1CF0C391C2FECF /* JoiAppWiring.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
