@@ -132,7 +132,7 @@ struct JoiRootShellView: View {
            let raw = Int(args[index + 1]), let tab = JoiTab(rawValue: raw) {
             selectedTab = tab
         }
-        if args.contains("-joiPlayer"), adapter.currentItem != nil {
+        if args.contains("-joiPlayer") {
             showFullPlayer = true
         }
     }
@@ -217,6 +217,8 @@ private struct JoiLibraryTabView: View {
                 }
             }
             .navigationTitle("Biblioteca")
+            .toolbarBackground(palette.bottomRight, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -382,6 +384,8 @@ private struct JoiExploreTabView: View {
                 }
             }
             .navigationTitle("Explorar")
+            .toolbarBackground(palette.bottomRight, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -642,6 +646,8 @@ private struct JoiSearchTabView: View {
                 }
             }
             .navigationTitle("Buscar")
+            .toolbarBackground(palette.bottomRight, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -864,14 +870,14 @@ private struct JoiSettingsTabView: View {
                         accountSection
                         toggleSection(
                             title: "Estilo Joi Tunes y Rendimiento",
-                            rows: { Toggle("Reducir animaciones y desenfoque", isOn: $adapter.reduceAnimations) }
+                            rows: { JoiLabeledSwitch(title: "Reducir animaciones y desenfoque", isOn: $adapter.reduceAnimations) }
                         )
                         toggleSection(
                             title: "Funciones nativas de BitChord",
                             rows: {
-                                Toggle("AutoMix inteligente", isOn: $adapter.autoMixEnabled)
+                                JoiLabeledSwitch(title: "AutoMix inteligente", isOn: $adapter.autoMixEnabled)
                                 Divider().background(.white.opacity(0.15))
-                                Toggle("Letras sincronizadas", isOn: $adapter.syncedLyricsEnabled)
+                                JoiLabeledSwitch(title: "Letras sincronizadas", isOn: $adapter.syncedLyricsEnabled)
                             }
                         )
                     }
@@ -881,6 +887,8 @@ private struct JoiSettingsTabView: View {
                 .tint(.white)
             }
             .navigationTitle("Ajustes")
+            .toolbarBackground(palette.bottomRight, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
         }
     }
 
@@ -1021,5 +1029,48 @@ private struct JoiMiniBar: View {
         }
         .padding(10)
         .joiGlass(cornerRadius: 20)
+    }
+}
+
+
+// MARK: - Interruptor con el estilo de Joi
+
+/// El `Toggle` del sistema en iOS 26 se pinta con el material nuevo y aquí salía como una
+/// mancha blanca enorme. Este es el interruptor de Joi: cápsula blanca cuando está activo,
+/// bola negra dentro, y gris translúcido cuando está apagado.
+struct JoiSwitch: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) { isOn.toggle() }
+        } label: {
+            Capsule()
+                .fill(isOn ? Color.white : Color.white.opacity(0.18))
+                .frame(width: 52, height: 31)
+                .overlay(alignment: isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(isOn ? Color.black : Color.white)
+                        .frame(width: 27, height: 27)
+                        .padding(2)
+                }
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct JoiLabeledSwitch: View {
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.system(.body, design: .rounded))
+                .foregroundStyle(.white)
+            Spacer(minLength: 8)
+            JoiSwitch(isOn: $isOn)
+        }
+        .padding(.vertical, 6)
     }
 }
