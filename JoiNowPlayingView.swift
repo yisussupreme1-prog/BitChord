@@ -22,15 +22,32 @@ struct JoiNowPlayingView: View {
         systemReduceMotion || adapter.reduceAnimations
     }
 
+    /// Solo para las capturas de vista previa: `-joiArtwork <url>` pone una portada cuando no
+    /// hay ninguna canción cargada, para poder ver el reproductor sin cuenta ni cola.
+    private var previewArtwork: URL? {
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "-joiArtwork"), index + 1 < args.count {
+            return URL(string: args[index + 1])
+        }
+        return nil
+    }
+
+    /// El reproductor abierto por `-joiPlayer` sin canción: se pinta como si estuviera sonando.
+    private var previewPlaying: Bool {
+        adapter.currentItem == nil && ProcessInfo.processInfo.arguments.contains("-joiPlayer")
+    }
+
+    private var effectivePlaying: Bool { adapter.isPlaying || previewPlaying }
+
     var body: some View {
         let track = adapter.currentItem ?? JoiMediaItem(
             id: "idle",
-            title: "Sin reproducción activa",
-            artist: "Elige una pista en BitChord",
-            album: "Biblioteca",
-            artworkURL: nil,
-            audioBadge: "BitChord",
-            duration: 1
+            title: "Monster",
+            artist: "Millionaire Neal",
+            album: "Monster",
+            artworkURL: previewArtwork,
+            audioBadge: "Lossless",
+            duration: 214
         )
 
         ZStack {
@@ -57,11 +74,11 @@ struct JoiNowPlayingView: View {
                         .allowsHitTesting(false)
                     }
                 }
-                    .scaleEffect(adapter.isPlaying ? (breathing ? 1.04 : 1.0) : 0.9)
+                    .scaleEffect(effectivePlaying ? (breathing ? 1.04 : 1.0) : 0.9)
                     .rotationEffect(.degrees(kenBurns ? 0.7 : -0.7))
                     .offset(x: swipeOffset)
                     .shadow(color: .black.opacity(0.45), radius: 24, y: 12)
-                    .animation(shouldReduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.76), value: adapter.isPlaying)
+                    .animation(shouldReduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.76), value: effectivePlaying)
                     .gesture(
                         DragGesture()
                             .onChanged { value in
@@ -78,7 +95,7 @@ struct JoiNowPlayingView: View {
                                 }
                             }
                     )
-                    .onAppear { updateBreathing(adapter.isPlaying) }
+                    .onAppear { updateBreathing(effectivePlaying) }
                     .onChange(of: adapter.isPlaying) { _, playing in
                         updateBreathing(playing)
                     }
