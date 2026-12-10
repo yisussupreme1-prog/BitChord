@@ -75,7 +75,7 @@ jobs:
           shoot 02-explorar -joiTab 1
           shoot 03-buscar -joiTab 2
           shoot 04-ajustes -joiTab 3
-          shoot 05-reproductor -joiPlayer
+          shoot 05-reproductor -joiPlayer -joiArtwork "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&q=80"
           xcrun simctl shutdown "$UDID" || true
           ls -la screens
       - name: Publicar capturas
