@@ -1,36 +1,88 @@
-# Codemagic build for the Joi BitChord unsigned IPA.
-# Builds the same BitChord.xcworkspace / BitChord scheme as the GitHub
-# Actions workflow, without code signing (install with SideStore/LiveContainer).
-# In Codemagic: add the app from GitHub, pick this workflow and start a build.
 workflows:
-  joi-bitchord-ipa:
-    name: Joi BitChord unsigned IPA
+  ios-unsigned:
+    name: BitChord - IPA sin firmar
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 120
     environment:
       xcode: latest
+      vars:
+        XCODE_WORKSPACE: BitChord.xcworkspace
+        XCODE_SCHEME: BitChord
     scripts:
-      - name: Show Xcode version
+      - name: Resolver paquetes Swift
         script: |
-          xcodebuild -version
-      - name: Build unsigned app
+          xcodebuild -resolvePackageDependencies \
+            -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" \
+            -skipPackagePluginValidation -skipMacroValidation
+      - name: Compilar sin firmar
         script: |
-          xcodebuild -workspace BitChord.xcworkspace \
-            -scheme BitChord \
-            -configuration Release \
-            -sdk iphoneos \
+          xcodebuild -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            -skipPackagePluginValidation \
-            -skipMacroValidation \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
-      - name: Package IPA
+            -skipPackagePluginValidation -skipMacroValidation \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Crear IPA
         script: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/*.app Payload/
-          zip -r JoiBitChord.ipa Payload
-          rm -rf Payload
-          ls -lh JoiBitChord.ipa
+          cp -R build/Build/Products/Release-iphoneos/BitChord.app Payload/
+          zip -qry BitChord.ipa Payload
+          ls -lh BitChord.ipa
     artifacts:
-      - JoiBitChord.ipa
+      - BitChord.ipa
+      - build/Build/Products/Release-iphoneos/*.app
+      - /tmp/xcodebuild_logs/*.log
+
+  preview-screens:
+    name: Vista previa - capturas del simulador
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+      vars:
+        XCODE_WORKSPACE: BitChord.xcworkspace
+        XCODE_SCHEME: BitChord
+    scripts:
+      - name: Compilar para simulador
+        script: |
+          xcodebuild -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            -skipPackagePluginValidation -skipMacroValidation \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Capturar pantallas
+        script: |
+          set -e
+          RUNTIME=$(xcrun simctl list runtimes | grep -E 'iOS [0-9]+' | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+' | tail -1)
+          echo "runtime: $RUNTIME"
+          DEVICE_TYPE=$(xcrun simctl list devicetypes | grep -E 'iPhone 1[6-9]' | head -1 | grep -oE 'com\.apple\.CoreSimulator\.SimDeviceType\.iPhone-[0-9A-Za-z-]+')
+          echo "device: $DEVICE_TYPE"
+          UDID=$(xcrun simctl create "JoiPreview" "$DEVICE_TYPE" "$RUNTIME")
+          echo "udid: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'BitChord.app' | head -1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          echo "app: $APP ($BUNDLE_ID)"
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p screens
+          shoot() {
+            name=$1; shift
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@" >/dev/null
+            sleep 16
+            xcrun simctl io "$UDID" screenshot "screens/$name.png"
+          }
+          shoot 01-biblioteca
+          shoot 02-explorar -joiTab 1
+          shoot 03-buscar -joiTab 2
+          shoot 04-ajustes -joiTab 3
+          xcrun simctl shutdown "$UDID" || true
+          ls -la screens
+    artifacts:
+      - screens/*.png
+      - /tmp/xcodebuild_logs/*.log
