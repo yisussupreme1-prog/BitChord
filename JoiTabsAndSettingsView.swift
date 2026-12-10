@@ -389,7 +389,6 @@ private struct JoiExploreTabView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
-                        statusCard
                         moodSections
                     }
                     .padding(16)
@@ -400,7 +399,6 @@ private struct JoiExploreTabView: View {
                 }
             }
             .navigationTitle("Explorar")
-
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -415,43 +413,6 @@ private struct JoiExploreTabView: View {
         }
     }
 
-    private var statusCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Flujo y transiciones BitChord")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.6))
-                .padding(.horizontal, 4)
-
-            VStack(spacing: 0) {
-                HStack {
-                    Text("AutoMix (BPM / DJ)")
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                    Spacer()
-                    Text(adapter.autoMixEnabled ? "Activo" : "Desactivado")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
-                }
-                .padding(.vertical, 10)
-
-                Divider().background(.white.opacity(0.15))
-
-                HStack {
-                    Text("Letras sincronizadas")
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                    Spacer()
-                    Text(adapter.syncedLyricsEnabled ? "Activas" : "Desactivadas")
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.7))
-                }
-                .padding(.vertical, 10)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 4)
-            .joiGlass(cornerRadius: 20)
-        }
-    }
 
     @ViewBuilder
     private var moodSections: some View {
