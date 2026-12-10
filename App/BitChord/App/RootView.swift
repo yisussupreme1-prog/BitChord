@@ -6,8 +6,8 @@ import SwiftUI
 /// In the unit-test host no app is built (tests construct what they exercise), so a test run
 /// never starts the engine, restores a queue or talks to the network.
 struct RootView: View {
-    // `AppModel.current` first: a widget button, Siri or CarPlay may have started the app in the
-    // background before any window existed (SystemAppAccess), and there must be one app, not two.
+    // `AppModel.current` first: a widget button, Siri or CarPlay may have started the app in
+    // the background before any window existed (SystemAppAccess), and there must be one app, not two.
     @State private var model: AppModel? = RootView.isUnitTestHost ? nil : (AppModel.current ?? AppModel.live())
 
     /// XCTest injects its configuration into the host app's environment; UI tests don't (their
@@ -81,22 +81,49 @@ struct AppShell: View {
             .task {
                 // Joi: build the adapter wired to the real player and load the user's playlists.
                 let store = CollectionsStore.shared(for: model)
-                let adapter = makeJoiAdapter(player: model.player, store: store)
+                let adapter = makeJoiAdapter(player: model.player, store: store, model: model)
                 joiAdapter = adapter
                 await store.loadPlaylistsIfNeeded()
-                syncJoiAdapter(adapter, player: model.player, store: store)
+                syncJoiAdapter(adapter, player: model.player, store: store, model: model)
+            }
+            .task(id: model.accounts.listenerKey) {
+                // La respuesta de la cuenta tras restaurar una sesión guardada: sin esto,
+                // `account` (nombre/correo) seguiría en nil hasta el próximo inicio de sesión.
+                // Copiado de RootTabView, que hace lo mismo por cada listener.
+                guard model.accounts.isSignedIn, model.accounts.account == nil else { return }
+                await model.accounts.refreshAccount()
             }
             .onChange(of: model.player.currentSong) { _, _ in
-                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model), model: model) }
             }
             .onChange(of: model.player.isPlaying) { _, _ in
-                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model), model: model) }
             }
             .onChange(of: model.player.position) { _, _ in
-                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model), model: model) }
             }
             .onChange(of: CollectionsStore.shared(for: model).playlists) { _, _ in
-                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model)) }
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: CollectionsStore.shared(for: model), model: model) }
+            }
+            .onChange(of: model.accounts.isSignedIn) { _, _ in
+                // Inicio o cierre de sesión: la biblioteca pertenece a otro listener, así que
+                // las listas se vuelven a cargar y el adaptador se re-sincroniza (sesión y cuenta).
+                let store = CollectionsStore.shared(for: model)
+                if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: store, model: model) }
+                Task {
+                    await store.loadPlaylistsIfNeeded()
+                    if let joiAdapter { syncJoiAdapter(joiAdapter, player: model.player, store: store, model: model) }
+                }
+            }
+            // Las hojas del router (inicio de sesión con Google, menús de canción/colección…):
+            // en la app nativa las renderiza RootTabView (`.sheet(item: modalSheetBinding)` con
+            // `SheetDestination`); la shell Joi no pasaba por ahí, así que `present(.googleSignIn)`
+            // no mostraba nada. Se renderizan aquí, con el mismo destino nativo.
+            // Diferencia con RootTabView: aquí `.browseActions` se muestra como hoja normal
+            // (sin el overlay esmerilado) y no se suprime nada mientras el reproductor Joi está
+            // abierto, porque esa hoja vive en otra vista y puede convivir con esta.
+            .sheet(item: Binding(get: { model.router.sheet }, set: { model.router.sheet = $0 })) { sheet in
+                SheetDestination(sheet: sheet)
             }
             .fullScreenCover(
                 isPresented: $onboardingPresented,
