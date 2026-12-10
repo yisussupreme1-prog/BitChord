@@ -57,24 +57,9 @@ workflows:
       - name: Capturar pantallas
         script: |
           set -e
-          xcrun simctl list devices -j > /tmp/devices.json
-          UDID=$(python3 -c "
-import json
-d = json.load(open('/tmp/devices.json'))
-best = None
-for rt, devs in d['devices'].items():
-    if '.SimRuntime.iOS-' not in rt:
-        continue
-    for dev in devs:
-        if dev.get('isAvailable') and dev.get('name','').startswith('iPhone'):
-            best = dev['udid']
-            break
-    if best:
-        break
-print(best or '')
-")
+          UDID=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "udid: $UDID"
-          if [ -z "$UDID" ]; then xcrun simctl list devices; exit 1; fi
+          if [ -z "$UDID" ]; then xcrun simctl list devices available; exit 1; fi
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'BitChord.app' | head -1)
