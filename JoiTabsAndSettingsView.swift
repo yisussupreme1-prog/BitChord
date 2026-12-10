@@ -97,6 +97,22 @@ struct JoiRootShellView: View {
             }
             .tint(.white)
 
+            // Difuminado inferior: el contenido se desvanece detras de la barra flotante,
+            // igual que en Joi, en vez de verse cortado por debajo.
+            LinearGradient(
+                colors: [
+                    palette.bottomRight.opacity(0),
+                    palette.bottomRight.opacity(0.72),
+                    palette.bottomRight.opacity(0.96),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 132)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+
             VStack(spacing: 10) {
                 if let track = adapter.currentItem, !showFullPlayer {
                     JoiMiniBar(
