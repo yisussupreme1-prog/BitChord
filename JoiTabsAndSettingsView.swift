@@ -219,6 +219,7 @@ private struct JoiLibraryTabView: View {
             .navigationTitle("Biblioteca")
             .toolbarBackground(palette.bottomRight, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -386,6 +387,7 @@ private struct JoiExploreTabView: View {
             .navigationTitle("Explorar")
             .toolbarBackground(palette.bottomRight, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -648,6 +650,7 @@ private struct JoiSearchTabView: View {
             .navigationTitle("Buscar")
             .toolbarBackground(palette.bottomRight, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -889,6 +892,7 @@ private struct JoiSettingsTabView: View {
             .navigationTitle("Ajustes")
             .toolbarBackground(palette.bottomRight, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 
