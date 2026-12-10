@@ -83,6 +83,16 @@ workflows:
           shoot 04-ajustes -joiTab 3
           xcrun simctl shutdown "$UDID" || true
           ls -la screens
+      - name: Publicar capturas en la rama preview
+        script: |
+          git config user.email "ci@codemagic.io"
+          git config user.name "Codemagic"
+          git checkout -B preview
+          mkdir -p preview-shots
+          cp screens/*.png preview-shots/
+          git add -f preview-shots
+          git commit -m "Capturas de vista previa" || true
+          git push origin preview --force
     artifacts:
       - screens/*.png
       - /tmp/xcodebuild_logs/*.log
