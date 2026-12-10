@@ -10,6 +10,8 @@ struct JoiNowPlayingView: View {
     @State private var dismissOffset: CGFloat = 0
     /// La carátula "respira" mientras suena: 1.0 → 1.04 en 4 s, de ida y vuelta.
     @State private var breathing = false
+    /// Y se mece muy despacio (±0.7°, 14 s), para que una portada fija no se vea congelada.
+    @State private var kenBurns = false
 
     private var shouldReduceMotion: Bool {
         systemReduceMotion || adapter.reduceAnimations
@@ -39,6 +41,7 @@ struct JoiNowPlayingView: View {
 
                 JoiArtworkView(url: track.artworkURL, cornerRadius: 28, size: 300)
                     .scaleEffect(adapter.isPlaying ? (breathing ? 1.04 : 1.0) : 0.9)
+                    .rotationEffect(.degrees(kenBurns ? 0.7 : -0.7))
                     .offset(x: swipeOffset)
                     .shadow(color: .black.opacity(0.45), radius: 24, y: 12)
                     .animation(shouldReduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.76), value: adapter.isPlaying)
@@ -94,16 +97,29 @@ struct JoiNowPlayingView: View {
                 }
                 .padding(.horizontal, 28)
 
-                // Barra de progreso
-                VStack(spacing: 6) {
-                    Slider(
-                        value: Binding(
-                            get: { adapter.currentTime },
-                            set: { adapter.seek(to: $0) }
-                        ),
-                        in: 0...max(track.duration, 1)
-                    )
-                    .tint(.white)
+                // Barra de progreso fina, como la de Joi
+                VStack(spacing: 8) {
+                    GeometryReader { geo in
+                        let fraction = max(0, min(1, adapter.currentTime / max(track.duration, 1)))
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(.white.opacity(0.22))
+                                .frame(height: 5)
+                            Capsule()
+                                .fill(.white)
+                                .frame(width: max(6, geo.size.width * fraction), height: 5)
+                        }
+                        .frame(maxHeight: .infinity, alignment: .center)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    let ratio = min(max(value.location.x / max(geo.size.width, 1), 0), 1)
+                                    adapter.seek(to: ratio * max(track.duration, 1))
+                                }
+                        )
+                    }
+                    .frame(height: 18)
 
                     HStack {
                         Text(formatTime(adapter.currentTime))
@@ -172,9 +188,13 @@ struct JoiNowPlayingView: View {
             withAnimation(.easeInOut(duration: 4).repeatForever(autoreverses: true)) {
                 breathing = true
             }
+            withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) {
+                kenBurns = true
+            }
         } else {
             withAnimation(.easeOut(duration: 0.25)) {
                 breathing = false
+                kenBurns = false
             }
         }
     }
