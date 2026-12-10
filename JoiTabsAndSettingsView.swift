@@ -1,5 +1,6 @@
 import SwiftUI
 import BitChordCore
+import PlaybackQueue
 
 // MARK: - Shell con 4 pestañas
 
