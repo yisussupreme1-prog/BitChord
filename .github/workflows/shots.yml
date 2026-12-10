@@ -37,6 +37,16 @@ jobs:
       - name: Capturar pantallas
         run: |
           set -e
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "ci"
+          publish() {
+            git checkout -B preview >/dev/null 2>&1 || true
+            mkdir -p preview-shots
+            cp screens/*.png preview-shots/
+            git add -f preview-shots
+            git commit -m "Capturas $1" >/dev/null 2>&1 || true
+            git push -f origin preview || true
+          }
           UDID=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           echo "udid: $UDID"
           xcrun simctl boot "$UDID" || true
@@ -44,20 +54,28 @@ jobs:
           APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'BitChord.app' | head -1)
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           xcrun simctl install "$UDID" "$APP"
+          DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)
+          mkdir -p "$DATA/Library/Preferences"
+          PLIST="$DATA/Library/Preferences/$BUNDLE_ID.plist"
+          /usr/libexec/PlistBuddy -c "Delete :onboarding_done" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :onboarding_done bool true" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print" "$PLIST"
           mkdir -p screens
           shoot() {
             name=$1
             shift
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
             sleep 1
-            xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@" || true
-            sleep 18
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" -onboarding_done YES "$@" || true
+            sleep 20
             xcrun simctl io "$UDID" screenshot "screens/$name.png"
+            publish "$name"
           }
           shoot 01-biblioteca
           shoot 02-explorar -joiTab 1
           shoot 03-buscar -joiTab 2
           shoot 04-ajustes -joiTab 3
+          shoot 05-reproductor -joiPlayer
           xcrun simctl shutdown "$UDID" || true
           ls -la screens
       - name: Publicar capturas
@@ -69,5 +87,5 @@ jobs:
           mkdir -p preview-shots
           cp screens/*.png preview-shots/
           git add -f preview-shots
-          git commit -m "Capturas de vista previa"
+          git commit -m "Capturas de vista previa" || true
           git push -f origin preview
