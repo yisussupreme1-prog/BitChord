@@ -1,3 +1,5 @@
+import BitChordCore
+import Canvas
 import SwiftUI
 
 struct JoiNowPlayingView: View {
@@ -6,6 +8,9 @@ struct JoiNowPlayingView: View {
     @Binding var isPresented: Bool
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(AppModel.self) private var app
+    /// El canvas de BitChord: el clip que algunas canciones traen junto a la portada.
+    @State private var canvas = PlayerCanvasModel()
     @State private var swipeOffset: CGFloat = 0
     @State private var dismissOffset: CGFloat = 0
     /// La carátula "respira" mientras suena: 1.0 → 1.04 en 4 s, de ida y vuelta.
@@ -39,7 +44,19 @@ struct JoiNowPlayingView: View {
 
                 Spacer(minLength: 6)
 
-                JoiArtworkView(url: track.artworkURL, cornerRadius: 28, size: 300)
+                ZStack {
+                    JoiArtworkView(url: track.artworkURL, cornerRadius: 28, size: 300)
+                    if let clip = canvas.canvas {
+                        PlayerCanvasView(
+                            canvas: clip,
+                            isPlaying: adapter.isPlaying,
+                            onRenderedChange: { canvas.rendered = $0 }
+                        )
+                        .frame(width: 300, height: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .allowsHitTesting(false)
+                    }
+                }
                     .scaleEffect(adapter.isPlaying ? (breathing ? 1.04 : 1.0) : 0.9)
                     .rotationEffect(.degrees(kenBurns ? 0.7 : -0.7))
                     .offset(x: swipeOffset)
@@ -165,6 +182,14 @@ struct JoiNowPlayingView: View {
                 Spacer(minLength: 16)
             }
         }
+        .task(id: canvasKey) {
+            await canvas.load(
+                for: app.player.currentSong,
+                allowed: canvasAllowed,
+                spotifyFirst: app.settings.prioritizeSpotifyCanvas,
+                lookup: app.canvas
+            )
+        }
         .offset(y: max(0, dismissOffset))
         .gesture(
             DragGesture()
@@ -197,6 +222,20 @@ struct JoiNowPlayingView: View {
                 kenBurns = false
             }
         }
+    }
+
+    /// El interruptor de canvas y la regla de solo Wi-Fi, igual que en el reproductor nativo.
+    private var canvasAllowed: Bool {
+        CanvasPolicy.isAllowed(
+            animatedCanvas: app.settings.animatedCanvas,
+            canvasOverCellular: app.settings.canvasOverCellular,
+            network: app.network.status
+        )
+    }
+
+    private var canvasKey: String {
+        let song = app.player.currentSong
+        return "\(song?.videoId ?? "")|\(song?.albumName ?? "")|\(canvasAllowed)|\(app.settings.prioritizeSpotifyCanvas)"
     }
 
     private func formatTime(_ sec: TimeInterval) -> String {
