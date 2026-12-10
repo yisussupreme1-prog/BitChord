@@ -12,9 +12,43 @@ enum ShelfLocalization {
         candidates.contains { text.caseInsensitiveCompare($0) == .orderedSame }
     }
 
+    /// Nombres de estantería que YouTube devuelve en inglés, tal como los muestra la app.
+    /// La interfaz de Joi Tunes está en español, así que se traducen aquí antes de las claves de L10n.
+    private static let spanishShelves: [String: String] = [
+        "albums & singles": "Álbumes y sencillos",
+        "new albums & singles": "Álbumes y sencillos nuevos",
+        "throwbacks": "Clásicos",
+        "trending community playlists": "Playlists de la comunidad",
+        "community playlists": "Playlists de la comunidad",
+        "quick picks": "Selección rápida",
+        "new releases": "Novedades",
+        "mixed for you": "Mixes para ti",
+        "listen again": "Escucha otra vez",
+        "forgotten favorites": "Favoritas olvidadas",
+        "charts": "Listas",
+        "hits today": "Éxitos de hoy",
+        "today's hits": "Éxitos de hoy",
+        "for you": "Para ti",
+        "recents": "Recientes",
+        "recently played": "Reproducidas hace poco",
+        "playlists": "Playlists",
+        "albums": "Álbumes",
+        "artists": "Artistas",
+        "subscriptions": "Suscripciones",
+        "top music videos": "Videos musicales destacados",
+        "from your library": "De tu biblioteca",
+        "featured playlists for you": "Playlists destacadas para ti",
+        "artists on the rise": "Artistas en ascenso",
+        "concerts": "Conciertos",
+        "trending": "Tendencias",
+        "recommended music videos": "Videos musicales recomendados",
+    ]
+
     /// A shelf heading in the app's language.
     static func title(_ title: String) -> String {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let spanish = spanishShelves[trimmed.lowercased()] { return spanish }
+        if let rest = trimmed.droppingPrefix("Similar to") { return "Similar a " + rest }
         if matches(trimmed, "Recents", "Recently played", "Gần đây", "最近") { return L10n.shelfRecents }
         if matches(trimmed, "Playlists", "Danh sách phát", "再生リスト") { return L10n.playlists }
         if matches(trimmed, "Albums", "Album", "アルバム") { return L10n.albums }
