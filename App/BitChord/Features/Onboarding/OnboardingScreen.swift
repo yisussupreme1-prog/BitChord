@@ -53,57 +53,59 @@ struct OnboardingScreen: View {
     private var welcomePage: some View {
         VStack(spacing: 22) {
             Spacer(minLength: 20)
-            Image("bch-logo")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 92, height: 62)
+            Image(systemName: "waveform")
+                .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(.white)
-                .padding(26)
+                .frame(width: 104, height: 104)
                 .background(
                     LinearGradient(
                         colors: [
-                            Color(red: 0.98, green: 0.36, blue: 0.45),
-                            Color(red: 0.98, green: 0.14, blue: 0.23),
+                            Color.white.opacity(0.16),
+                            Color.white.opacity(0.05),
                         ],
-                        startPoint: .top,
-                        endPoint: .bottom
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
                     ),
-                    in: RoundedRectangle(cornerRadius: 34, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: 32, style: .continuous)
                 )
-                .shadow(color: .red.opacity(0.35), radius: 24, y: 10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
                 .accessibilityHidden(true)
 
-            Text("Millions of songs, played properly")
+            Text("Millones de canciones, como deben sonar")
                 .font(.largeTitle.weight(.bold))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
             VStack(alignment: .leading, spacing: 16) {
                 featureRow(
                     "dot.radiowaves.left.and.right",
-                    "Dolby Atmos & Hi-Res Lossless",
-                    "Apple Spatial Audio and lossless playback tuned for your headphones."
+                    "Dolby Atmos y Hi-Res Lossless",
+                    "Audio espacial de Apple y reproducción sin pérdida, ajustados a tus audífonos."
                 )
                 featureRow(
                     "shuffle",
-                    "Automix that DJs",
-                    "Echo outs, loop rolls, and cuts on the beat — not just a basic crossfade."
+                    "AutoMix que mezcla como DJ",
+                    "Ecos, loops y cortes al ritmo, no un simple fundido."
                 )
                 featureRow(
                     "quote.bubble",
-                    "Lyrics in time, word by word",
-                    "Word-synced and translated lyrics aligned to the audio you are hearing."
+                    "Letras palabra por palabra",
+                    "Letras sincronizadas y traducidas, alineadas con lo que estás escuchando."
                 )
                 featureRow(
                     "person.2",
-                    "Listen Together",
-                    "Start a party and play the same song, in sync, with friends."
+                    "Escuchar juntos",
+                    "Inicia una fiesta y escuchen la misma canción, sincronizados, con tus amigos."
                 )
             }
             .padding(.top, 6)
 
             Spacer(minLength: 12)
-            primaryButton("Get Started") { step = 1 }
+            primaryButton("Empezar") { step = 1 }
         }
     }
 
@@ -112,31 +114,33 @@ struct OnboardingScreen: View {
             Spacer(minLength: 20)
             Image(systemName: "person.crop.circle")
                 .font(.system(size: 56, weight: .light))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.62))
                 .accessibilityHidden(true)
 
-            Text("What should we call you?")
+            Text("¿Cómo te llamamos?")
                 .font(.title.weight(.bold))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-            TextField("Your name", text: $name)
+            TextField("Tu nombre", text: $name)
                 .textFieldStyle(.plain)
                 .font(.title3)
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .padding(.vertical, 14)
                 .padding(.horizontal, 18)
-                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .focused($nameFocused)
                 .submitLabel(.next)
                 .onSubmit(saveNameAndContinue)
 
-            Text("Friends see this when you Listen Together. You can change it later in Settings.")
+            Text("Tus amigos lo verán cuando escuchen juntos. Puedes cambiarlo después en Ajustes.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.62))
                 .multilineTextAlignment(.center)
 
             Spacer(minLength: 12)
-            primaryButton("Next", action: saveNameAndContinue)
+            primaryButton("Siguiente", action: saveNameAndContinue)
             backButton
         }
         .onAppear { nameFocused = true }
@@ -147,30 +151,31 @@ struct OnboardingScreen: View {
             Spacer(minLength: 20)
             Image(systemName: "music.note.house")
                 .font(.system(size: 56, weight: .light))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.62))
                 .accessibilityHidden(true)
 
-            Text("Connect your YouTube Music account")
+            Text("Conecta tu cuenta de YouTube Music")
                 .font(.title.weight(.bold))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-            Text("Bring your library, playlists, and mixes with you, and start a Listen Together party with friends.")
+            Text("Trae tu biblioteca, playlists y mixes, e inicia una fiesta de Escuchar juntos con tus amigos.")
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.62))
                 .multilineTextAlignment(.center)
 
             Spacer(minLength: 12)
             if model.accounts.isSignedIn {
-                primaryButton("Done") { finish() }
+                primaryButton("Listo") { finish() }
             } else {
-                primaryButton("Sign In with Google") {
+                primaryButton("Iniciar sesión con Google") {
                     done = true
                     dismiss()
                     onSignInRequested?()
                 }
-                Button("Not Now") { finish() }
+                Button("Ahora no") { finish() }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.62))
                     .padding(.vertical, 6)
             }
             backButton
@@ -183,12 +188,12 @@ struct OnboardingScreen: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: symbol)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(.white)
                 .frame(width: 30)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).font(.headline).foregroundStyle(.white)
+                Text(detail).font(.subheadline).foregroundStyle(.white.opacity(0.62))
             }
         }
         .accessibilityElement(children: .combine)
@@ -205,9 +210,9 @@ struct OnboardingScreen: View {
     }
 
     private var backButton: some View {
-        Button("Back") { step = max(0, step - 1) }
+        Button("Atrás") { step = max(0, step - 1) }
             .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.white.opacity(0.62))
             .font(.callout)
             .padding(.bottom, 4)
     }
@@ -216,22 +221,21 @@ struct OnboardingScreen: View {
         HStack(spacing: 8) {
             ForEach(0..<3, id: \.self) { index in
                 Capsule()
-                    .fill(index == step ? Color.primary : Color.secondary.opacity(0.35))
+                    .fill(index == step ? Color.white : Color.white.opacity(0.30))
                     .frame(width: index == step ? 18 : 7, height: 7)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Step \(step + 1) of 3")
+        .accessibilityLabel("Paso \(step + 1) de 3")
     }
 
     private var backdrop: some View {
         ZStack {
-            Color(.systemBackground)
-            RadialGradient(
-                colors: [Color.red.opacity(0.18), .clear],
-                center: .top,
-                startRadius: 10,
-                endRadius: 520
+            JoiAmbientMeshLayer(palette: .default, reduceMotion: true)
+            LinearGradient(
+                colors: [Color.black.opacity(0.10), Color.black.opacity(0.45)],
+                startPoint: .top,
+                endPoint: .bottom
             )
         }
         .ignoresSafeArea()
