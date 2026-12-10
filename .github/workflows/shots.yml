@@ -1,0 +1,73 @@
+name: Vista previa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar permiso de escritura
+        run: |
+          set -e
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "ci"
+          git checkout -B preview
+          mkdir -p preview-shots
+          echo "ok" > preview-shots/probe.txt
+          git add -f preview-shots/probe.txt
+          git commit -m "Probe"
+          git push -f origin preview
+
+  shots:
+    needs: probe
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar para simulador
+        run: |
+          xcodebuild -resolvePackageDependencies -workspace BitChord.xcworkspace -scheme BitChord -skipPackagePluginValidation -skipMacroValidation
+          xcodebuild -workspace BitChord.xcworkspace -scheme BitChord -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build -skipPackagePluginValidation -skipMacroValidation COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO build
+      - name: Capturar pantallas
+        run: |
+          set -e
+          UDID=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "udid: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name 'BitChord.app' | head -1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p screens
+          shoot() {
+            name=$1
+            shift
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            sleep 1
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@" || true
+            sleep 18
+            xcrun simctl io "$UDID" screenshot "screens/$name.png"
+          }
+          shoot 01-biblioteca
+          shoot 02-explorar -joiTab 1
+          shoot 03-buscar -joiTab 2
+          shoot 04-ajustes -joiTab 3
+          xcrun simctl shutdown "$UDID" || true
+          ls -la screens
+      - name: Publicar capturas
+        run: |
+          set -e
+          git config user.email "ci@users.noreply.github.com"
+          git config user.name "ci"
+          git checkout -B preview
+          mkdir -p preview-shots
+          cp screens/*.png preview-shots/
+          git add -f preview-shots
+          git commit -m "Capturas de vista previa"
+          git push -f origin preview
