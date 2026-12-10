@@ -100,15 +100,16 @@ struct JoiRootShellView: View {
             // Difuminado inferior: el contenido se desvanece detras de la barra flotante,
             // igual que en Joi, en vez de verse cortado por debajo.
             LinearGradient(
-                colors: [
-                    palette.bottomRight.opacity(0),
-                    palette.bottomRight.opacity(0.72),
-                    palette.bottomRight.opacity(0.96),
+                stops: [
+                    .init(color: palette.bottomRight.opacity(0), location: 0),
+                    .init(color: palette.bottomRight.opacity(0.55), location: 0.45),
+                    .init(color: palette.bottomRight.opacity(0.97), location: 0.8),
+                    .init(color: palette.bottomRight, location: 1),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 132)
+            .frame(height: 168)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
@@ -163,7 +164,7 @@ private struct JoiShelfRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(shelf.title)
+            Text(ShelfLocalization.title(shelf.title))
                 .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
@@ -233,9 +234,7 @@ private struct JoiLibraryTabView: View {
                 }
             }
             .navigationTitle("Biblioteca")
-            .toolbarBackground(palette.bottomRight, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -401,9 +400,7 @@ private struct JoiExploreTabView: View {
                 }
             }
             .navigationTitle("Explorar")
-            .toolbarBackground(palette.bottomRight, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -664,9 +661,7 @@ private struct JoiSearchTabView: View {
                 }
             }
             .navigationTitle("Buscar")
-            .toolbarBackground(palette.bottomRight, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+
             .navigationDestination(for: AppRoute.self) { route in
                 RouteDestination(route: route)
             }
@@ -906,9 +901,7 @@ private struct JoiSettingsTabView: View {
                 .tint(.white)
             }
             .navigationTitle("Ajustes")
-            .toolbarBackground(palette.bottomRight, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+
         }
     }
 
