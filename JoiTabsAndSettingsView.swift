@@ -2,6 +2,65 @@ import SwiftUI
 import BitChordCore
 import PlaybackQueue
 
+// MARK: - Pestañas de la shell
+
+enum JoiTab: Int, CaseIterable, Identifiable {
+    case library, explore, search, settings
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .library: return "Biblioteca"
+        case .explore: return "Explorar"
+        case .search: return "Buscar"
+        case .settings: return "Ajustes"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .library: return "square.stack.fill"
+        case .explore: return "sparkles"
+        case .search: return "magnifyingglass"
+        case .settings: return "slider.horizontal.3"
+        }
+    }
+}
+
+/// La barra flotante de Joi: una cápsula de vidrio con las cuatro pestañas; la activa se rellena.
+struct JoiFloatingTabBar: View {
+    @Binding var selection: JoiTab
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(JoiTab.allCases) { tab in
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                        selection = tab
+                    }
+                } label: {
+                    Image(systemName: tab.icon)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(selection == tab ? Color.black : Color.white.opacity(0.92))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background {
+                            if selection == tab {
+                                Capsule().fill(Color.white)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
+            }
+        }
+        .padding(6)
+        .joiGlass(cornerRadius: 30)
+    }
+}
+
 // MARK: - Shell con 4 pestañas
 
 struct JoiRootShellView: View {
@@ -9,6 +68,7 @@ struct JoiRootShellView: View {
     @Environment(AppModel.self) private var appModel
     @State private var palette: JoiPalette = .default
     @State private var showFullPlayer = false
+    @State private var selectedTab: JoiTab = .library
     /// El feed de inicio (invitado o con cuenta) vive aquí para que Biblioteca lo pinte.
     @State private var homeFeed = HomeFeedModel()
     /// Las categorías de Explorar.
@@ -18,42 +78,63 @@ struct JoiRootShellView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            TabView {
+            TabView(selection: $selectedTab) {
                 JoiLibraryTabView(adapter: adapter, palette: palette, homeFeed: homeFeed)
-                    .tabItem { Label("Biblioteca", systemImage: "square.stack.fill") }
+                    .tag(JoiTab.library)
+                    .toolbar(.hidden, for: .tabBar)
 
                 JoiExploreTabView(adapter: adapter, palette: palette, explore: explore)
-                    .tabItem { Label("Explorar", systemImage: "sparkles") }
+                    .tag(JoiTab.explore)
+                    .toolbar(.hidden, for: .tabBar)
 
                 JoiSearchTabView(adapter: adapter, palette: palette, search: search)
-                    .tabItem { Label("Buscar", systemImage: "magnifyingglass") }
+                    .tag(JoiTab.search)
+                    .toolbar(.hidden, for: .tabBar)
 
                 JoiSettingsTabView(adapter: adapter, palette: palette)
-                    .tabItem { Label("Ajustes", systemImage: "slider.horizontal.3") }
+                    .tag(JoiTab.settings)
+                    .toolbar(.hidden, for: .tabBar)
             }
             .tint(.white)
 
-            if let track = adapter.currentItem, !showFullPlayer {
-                JoiMiniBar(
-                    track: track,
-                    isPlaying: adapter.isPlaying,
-                    onTogglePlay: { adapter.togglePlayPause() },
-                    onNext: { adapter.nextTrack() }
-                )
-                .padding(.horizontal, 14)
-                .padding(.bottom, 58)
-                .onTapGesture {
-                    showFullPlayer = true
+            VStack(spacing: 10) {
+                if let track = adapter.currentItem, !showFullPlayer {
+                    JoiMiniBar(
+                        track: track,
+                        isPlaying: adapter.isPlaying,
+                        onTogglePlay: { adapter.togglePlayPause() },
+                        onNext: { adapter.nextTrack() }
+                    )
+                    .onTapGesture { showFullPlayer = true }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+
+                JoiFloatingTabBar(selection: $selectedTab)
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
-        .sheet(isPresented: $showFullPlayer) {
+        .fullScreenCover(isPresented: $showFullPlayer) {
             JoiNowPlayingView(adapter: adapter, palette: palette, isPresented: $showFullPlayer)
         }
         .task(id: adapter.currentItem?.artworkURL) {
             palette = await JoiArtworkOptimizer.shared.palette(for: adapter.currentItem?.artworkURL)
         }
+        .onAppear(perform: applyPreviewArguments)
         .preferredColorScheme(.dark)
+    }
+
+    /// Solo para las capturas de vista previa: `-joiTab N` abre una pestaña y `-joiPlayer`
+    /// abre el reproductor si ya hay una canción. Sin argumentos no hace nada.
+    private func applyPreviewArguments() {
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "-joiTab"), index + 1 < args.count,
+           let raw = Int(args[index + 1]), let tab = JoiTab(rawValue: raw) {
+            selectedTab = tab
+        }
+        if args.contains("-joiPlayer"), adapter.currentItem != nil {
+            showFullPlayer = true
+        }
     }
 }
 
