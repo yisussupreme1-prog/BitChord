@@ -71,6 +71,19 @@ jobs:
             xcrun simctl io "$UDID" screenshot "screens/$name.png"
             publish "$name"
           }
+          shoot_onboarding() {
+            name=$1
+            /usr/libexec/PlistBuddy -c "Delete :onboarding_done" "$PLIST" 2>/dev/null || true
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            sleep 1
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" || true
+            sleep 20
+            xcrun simctl io "$UDID" screenshot "screens/$name.png"
+            publish "$name"
+            /usr/libexec/PlistBuddy -c "Delete :onboarding_done" "$PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :onboarding_done bool true" "$PLIST"
+          }
+          shoot_onboarding 00-bienvenida
           shoot 01-biblioteca
           shoot 02-explorar -joiTab 1
           shoot 03-buscar -joiTab 2
