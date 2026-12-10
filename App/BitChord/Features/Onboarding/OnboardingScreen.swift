@@ -193,7 +193,11 @@ struct OnboardingScreen: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline).foregroundStyle(.white)
-                Text(detail).font(.subheadline).foregroundStyle(.white.opacity(0.62))
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.62))
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
